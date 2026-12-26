@@ -1,0 +1,8 @@
+*.exe
+*.dll
+*.o
+build/
+build-core/
+.vscode/
+smartstore_data.txt
+smartstore_data.txt.tmp
