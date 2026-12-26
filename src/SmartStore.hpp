@@ -1,4 +1,5 @@
 #pragma once
+
 #include "Models.hpp"
 #include "PriorityHeap.hpp"
 #include "LinkedStructures.hpp"
@@ -7,6 +8,7 @@
 
 class SmartStore {
 private:
+
     std::vector<Student> students;
 
     std::vector<Locker> lockers = {
@@ -30,7 +32,18 @@ private:
     void release(Locker& l);
 
 public:
-    Result registerStudent(std::string id, std::string name);
+
+    Result registerStudent(
+        std::string id,
+        std::string name
+    );
+
+    Result deleteStudent(std::string id);
+
+    Result resetPin(
+        std::string student,
+        int locker
+    );
 
     Result requestLocker(
         std::string student,
@@ -47,13 +60,20 @@ public:
         std::string action
     );
 
-    const Student* searchStudent(const std::string& id) const;
+    const Student* searchStudent(
+        const std::string& id
+    ) const;
+
+    const std::vector<Student>& getStudents() const {
+        return students;
+    }
 
     const std::vector<Locker>& getLockers() const {
         return lockers;
     }
 
     std::vector<Request> getWaiting() const;
+
     std::vector<Event> getHistory(int sortBy = 0) const;
 
     void save(const std::string& path) const;

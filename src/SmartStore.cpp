@@ -336,3 +336,116 @@ void SmartStore::load(const string& path) {
         history.append(e);
     }
 }
+Result SmartStore::deleteStudent(std::string id) {
+
+    Result result{};
+
+    result.ok = false;
+    result.lockerId = 0;
+
+    for (auto it = students.begin();
+         it != students.end();
+         ++it) {
+
+        if (it->id != id)
+            continue;
+
+        // Check whether student has an assigned locker
+        for (const auto& locker : lockers) {
+
+            if (locker.status != "Available" &&
+                locker.request.studentId == id) {
+
+                result.message =
+                    "Cannot delete: Student has an assigned locker.";
+
+                return result;
+            }
+        }
+
+        // Check whether student has a pending request
+        for (const auto& request : getWaiting()) {
+
+            if (request.studentId == id) {
+
+                result.message =
+                    "Cannot delete: Student has a pending request.";
+
+                return result;
+            }
+        }
+
+        // Delete student from the vector
+        students.erase(it);
+
+        result.ok = true;
+
+        result.message =
+            "Student deleted successfully.";
+
+        return result;
+    }
+
+    result.message = "Student not found.";
+
+    return result;
+}
+Result SmartStore::resetPin(
+    std::string student,
+    int locker
+) {
+
+    Result result{};
+
+    result.ok = false;
+    result.lockerId = 0;
+
+    for (auto& l : lockers) {
+
+        if (l.id != locker)
+            continue;
+
+        if (l.status == "Available") {
+
+            result.message =
+                "This locker is not assigned.";
+
+            return result;
+        }
+
+        if (l.request.studentId != student) {
+
+            result.message =
+                "This locker does not belong to this student.";
+
+            return result;
+        }
+
+        std::uniform_int_distribution<int> dist(
+            100000, 999999
+        );
+
+        std::string newPin;
+
+        // Ensure the new PIN differs from the old PIN
+        do {
+            newPin = std::to_string(dist(rng));
+        }
+        while (newPin == l.pin);
+
+        l.pin = newPin;
+
+        // Record the PIN reset in history
+        log(l.request, l.id, "PINReset");
+
+        result.ok = true;
+        result.lockerId = l.id;
+        result.message = "PIN reset successfully.";
+
+        return result;
+    }
+
+    result.message = "Invalid locker number.";
+
+    return result;
+}

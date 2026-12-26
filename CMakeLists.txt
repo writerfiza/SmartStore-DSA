@@ -7,18 +7,26 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(smartstore_core src/SmartStore.cpp)
 
-target_include_directories(smartstore_core PUBLIC src)
+target_include_directories(
+    smartstore_core PUBLIC src
+)
 
-option(BUILD_GUI "Build Qt GUI" ON)
+option(BUILD_GUI "Build Windows GUI" ON)
 
 if(BUILD_GUI)
-    find_package(Qt6 REQUIRED COMPONENTS Widgets)
 
-    qt_add_executable(SmartStore src/main.cpp)
+    add_executable(SmartStore WIN32
+        src/main.cpp
+    )
 
     target_link_libraries(SmartStore
-        PRIVATE smartstore_core Qt6::Widgets
+        PRIVATE
+        smartstore_core
+        user32
+        gdi32
+        comctl32
     )
+
 endif()
 
 enable_testing()
